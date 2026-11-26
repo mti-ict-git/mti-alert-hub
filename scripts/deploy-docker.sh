@@ -423,6 +423,7 @@ start_backend() {
   echo "Starting backend container..."
   docker run -d \
     --name "$BACKEND_CONTAINER" \
+    --log-driver json-file --log-opt max-size=50m --log-opt max-file=3 \
     --restart unless-stopped \
     --network "$NETWORK_NAME" \
     --network-alias backend \
