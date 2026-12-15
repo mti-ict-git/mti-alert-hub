@@ -540,3 +540,8 @@ The script also refuses to remove unrelated Docker containers merely because the
 Standalone deployment and Compose now configure backend Docker json-file logs with max-size=50m and max-file=3 (approximately 150 MB total). Container recreation is required to apply these options. Production backend was recreated using the same immutable image, environment, package mount and port bindings; health and gateway /api/health passed. Frontend, gateway, relay and retained rollback container IDs were unchanged.
 
 Removed only six stopped rollback containers for releases wellness-71d0715, picker-427995f and b69b4e2. Retained the latest wellness-38ac080 backend/frontend rollback pair. Reclaimed 23,884,701,696 bytes including replaced backend logs; root usage fell to 81.7%. Evidence is stored under /root/mti-alert-releases/log-cleanup-20261126-* (private baseline and sanitized verification). No image or volume pruning was performed. Runtime application image remains release 38ac080.
+
+## PostgreSQL pool recovery (2026-12-15)
+Handle pg Pool errors from disconnected idle clients so subsequent queries can establish a fresh connection. Log a fixed event name, bounded error code and pool counts without raw connection messages. Failed queries reject without automatic SQL replay. No migration or API contract change.
+
+Incident: backend exited on 2026-12-10 after Connection terminated unexpectedly in pg-pool. Docker start failed with an AlreadyExists stale task. Recreating only backend with the same immutable image and configuration restored healthy backend and gateway API 200 on 2026-12-15; logging limits remain 50m/3. The permanent fix is awaiting candidate release acceptance.

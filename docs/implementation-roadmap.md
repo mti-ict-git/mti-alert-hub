@@ -907,3 +907,12 @@ Contract: `wellness-policy-application-reporting.md` in the parent application d
 - [x] Apply json-file max-size=50m / max-file=3 to production backend and persist both deployment paths.
 - Verification: backend healthy, gateway /api/health successful; unchanged immutable image, environment, mounts and ports; retained rollback/frontend/gateway/relay IDs verified. Reclaimed 23.88 GB; root usage 81.7%. See deployment-and-environment.md.
 - Output: bounded backend logs and one retained rollback release.
+
+### Phase 4 — PostgreSQL disconnect recovery (2026-12-15)
+- Objective: restore login and survive disconnected idle database clients.
+- Sources: deployment-and-environment.md; infrastructure/db/postgres-database.ts.
+- [x] Pool error handling and sanitized diagnostics; failed queries reject without replay.
+- [x] Nine pool/route-policy tests, backend typecheck and build passed.
+- [x] Same-image recovery restored healthy backend and gateway API 200, preserving runtime configuration.
+- [ ] Isolated PostgreSQL disconnect verification and permanent fix deployment acceptance.
+- Output: backend recovery and resilient database pool handling; no migration.

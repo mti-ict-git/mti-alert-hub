@@ -35,6 +35,18 @@ export function bootstrapDatabase(env: BackendEnv, logger: Logger): DatabaseBoot
   const pool = new Pool(connectionConfig);
   const tableExistsCache = new Map<string, boolean>();
 
+  // pg removes failed idle clients before emitting this event. Keep the process
+  // alive so subsequent queries can acquire a fresh connection; never replay SQL.
+  pool.on("error", (error) => {
+    const code = (error as Error & { code?: unknown }).code;
+    logger.error("database.pool.connection_error", {
+      code: typeof code === "string" && /^[A-Z0-9]{5}$/.test(code) ? code : "UNKNOWN",
+      totalCount: pool.totalCount,
+      idleCount: pool.idleCount,
+      waitingCount: pool.waitingCount,
+    });
+  });
+
   logger.info("database.bootstrap.ready", {
     connectionString: redactPostgresConnectionConfig(connectionConfig),
   });
