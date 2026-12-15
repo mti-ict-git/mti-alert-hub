@@ -5,22 +5,30 @@ import { bootstrapDatabase } from "../src/infrastructure/db/postgres-database.js
 import type { BackendEnv } from "../src/app/config/env.js";
 import type { Logger } from "../src/shared/observability/logger.js";
 
-const env = { POSTGRES_URL: "postgresql://test:test@127.0.0.1:1/test", POSTGRES_SSL: false } as BackendEnv;
+const env = {
+  POSTGRES_URL: "postgresql://test:test@127.0.0.1:1/test",
+  POSTGRES_SSL: false,
+} as BackendEnv;
 
 test("idle connection errors do not crash the process and later queries still work", async () => {
-  let pool: Pool;
+  const pools: Pool[] = [];
   const query = mock.method(Pool.prototype, "query", function (this: Pool) {
-    pool = this;
+    pools.push(this);
     return Promise.resolve({ rows: [] });
   });
   const errors: unknown[][] = [];
-  const logger = { info() {}, error(...args: unknown[]) { errors.push(args); } } as unknown as Logger;
+  const logger = {
+    info() {},
+    error(...args: unknown[]) {
+      errors.push(args);
+    },
+  } as unknown as Logger;
   const db = bootstrapDatabase(env, logger);
   try {
     await db.client.ping();
     const disconnect = Object.assign(new Error("sensitive connection details"), { code: "57P01" });
-    assert.doesNotThrow(() => pool.emit("error", disconnect));
-    assert.doesNotThrow(() => pool.emit("error", new Error("another disconnect")));
+    assert.doesNotThrow(() => pools[0].emit("error", disconnect));
+    assert.doesNotThrow(() => pools[0].emit("error", new Error("another disconnect")));
     await db.client.ping();
     assert.equal(query.mock.callCount(), 2);
     assert.equal(errors.length, 2);
