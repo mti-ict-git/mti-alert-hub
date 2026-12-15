@@ -914,5 +914,5 @@ Contract: `wellness-policy-application-reporting.md` in the parent application d
 - [x] Pool error handling and sanitized diagnostics; failed queries reject without replay.
 - [x] Nine pool/route-policy tests, backend typecheck and build passed.
 - [x] Same-image recovery restored healthy backend and gateway API 200, preserving runtime configuration.
-- [ ] Isolated PostgreSQL disconnect verification and permanent fix deployment acceptance.
+- [x] Isolated PostgreSQL disconnect/reconnect passed; backend fix 8c9e59d deployed. Backend healthy, public TLS health/login 200, login validation and AD bind/base search passed. Existing environment, volume, ports and 50m/3 log rotation preserved; frontend/gateway/relay IDs unchanged. Targeted lint and nine tests passed.
 - Output: backend recovery and resilient database pool handling; no migration.
